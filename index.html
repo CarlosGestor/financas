@@ -249,19 +249,19 @@
     <div class="inc-grid">
       <div class="inc-card">
         <div class="ic-l"><i class="dot" style="background:var(--green)"></i>Salário</div>
-        <input type="number" inputmode="decimal" id="inSalario" placeholder="0,00" oninput="saveIncome()">
+        <input type="text" inputmode="decimal" id="inSalario" placeholder="0,00" oninput="saveIncome()">
       </div>
       <div class="inc-card">
         <div class="ic-l"><i class="dot" style="background:var(--green)"></i>Renda extra</div>
-        <input type="number" inputmode="decimal" id="inExtra" placeholder="0,00" oninput="saveIncome()">
+        <input type="text" inputmode="decimal" id="inExtra" placeholder="0,00" oninput="saveIncome()">
       </div>
       <div class="inc-card">
         <div class="ic-l"><i class="dot" style="background:var(--accent)"></i>13º salário</div>
-        <input type="number" inputmode="decimal" id="in13" placeholder="0,00" oninput="saveIncome()">
+        <input type="text" inputmode="decimal" id="in13" placeholder="0,00" oninput="saveIncome()">
       </div>
       <div class="inc-card">
         <div class="ic-l"><i class="dot" style="background:var(--blue)"></i>Tirei p/ investir</div>
-        <input type="number" inputmode="decimal" id="inReserva" placeholder="0,00" oninput="saveIncome()">
+        <input type="text" inputmode="decimal" id="inReserva" placeholder="0,00" oninput="saveIncome()">
       </div>
     </div>
   </section>
@@ -286,7 +286,7 @@
     <div class="sec-head"><h2>Investimentos</h2><span class="hint">caixinhas e CDB</span></div>
     <div class="inv-cdi">
       <label>CDI atual ao ano</label>
-      <input type="number" inputmode="decimal" id="cdiInput" value="10.65" oninput="saveCDI()">
+      <input type="text" inputmode="decimal" id="cdiInput" value="10.65" oninput="saveCDI()">
       <span>%</span>
     </div>
     <div id="invList"></div>
@@ -348,7 +348,7 @@
     </div>
     <div class="field">
       <label>Valor (R$)</label>
-      <input type="number" inputmode="decimal" id="txValor" placeholder="0,00">
+      <input type="text" inputmode="decimal" id="txValor" placeholder="0,00">
     </div>
     <div class="field">
       <label>Descrição / onde gastou</label>
@@ -372,8 +372,8 @@
     <div class="grab"></div>
     <h3 id="invModalTitle">Nova caixinha</h3>
     <div class="field"><label>Nome (banco / caixinha)</label><input type="text" id="ivName" placeholder="Ex: Caixinha Nubank"></div>
-    <div class="field"><label>Saldo que já tenho guardado (R$)</label><input type="number" inputmode="decimal" id="ivVal" placeholder="0,00"></div>
-    <div class="field"><label>% do CDI (ex: 100, 115)</label><input type="number" inputmode="decimal" id="ivCdi" placeholder="100"></div>
+    <div class="field"><label>Saldo que já tenho guardado (R$)</label><input type="text" inputmode="decimal" id="ivVal" placeholder="0,00"></div>
+    <div class="field"><label>% do CDI (ex: 100, 115)</label><input type="text" inputmode="decimal" id="ivCdi" placeholder="100"></div>
     <div class="field"><label>Mês/ano em que começou</label><input type="month" id="ivInicio"></div>
     <button class="save-btn" onclick="saveInv()">Adicionar caixinha</button>
   </div>
@@ -385,7 +385,7 @@
     <div class="grab"></div>
     <h3 id="aporteTitle">Novo aporte</h3>
     <p style="font-size:.8rem;color:var(--txt-dim);margin-bottom:16px;line-height:1.5">Quanto você está adicionando nesta caixinha este mês?</p>
-    <div class="field"><label>Valor do aporte (R$)</label><input type="number" inputmode="decimal" id="apVal" placeholder="0,00"></div>
+    <div class="field"><label>Valor do aporte (R$)</label><input type="text" inputmode="decimal" id="apVal" placeholder="0,00"></div>
     <div class="field"><label>Mês/ano do aporte</label><input type="month" id="apMes"></div>
     <button class="save-btn" onclick="saveAporte()">Adicionar aporte</button>
   </div>
@@ -441,6 +441,17 @@ let selCatVal = 'alimentacao';
 
 function mkey(y,m){ return y+'-'+String(m+1).padStart(2,'0'); }
 function brl(v){ return 'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+// converte texto digitado (com vírgula ou ponto) em número. "1.234,56" e "1234.56" e "19,90" funcionam.
+function num(v){
+  if(v==null) return 0;
+  let s=(''+v).trim().replace(/\s/g,'').replace(/R\$/gi,'');
+  if(s==='') return 0;
+  if(s.indexOf(',')>-1){ s=s.replace(/\./g,'').replace(',','.'); } // formato BR: ponto=milhar, vírgula=decimal
+  const n=parseFloat(s);
+  return isNaN(n)?0:n;
+}
+// lê o valor de um campo já convertido em número
+function val(id){ return num(document.getElementById(id).value); }
 
 function monthData(){
   const d = db.load();
@@ -482,41 +493,6 @@ function projetarCaixinha(iv){
   return {saldoAtual:saldo, rendTotal, rendMesAtual, aplicado};
 }
 
-function renderInv(){
-  document.getElementById('cdiInput').value = getCDI();
-  const invs = getInv();
-  const box = document.getElementById('invList');
-  let html='';
-  let totSaldo=0, totRendMes=0, totAplicado=0;
-  invs.forEach(iv=>{
-    const p = projetarCaixinha(iv);
-    totSaldo+=p.saldoAtual; totRendMes+=p.rendMesAtual; totAplicado+=p.aplicado;
-    const tmPct = (taxaMes(iv.cdi)*100);
-    html += `<div class="inv">
-      <button class="tx-del" style="position:absolute;right:8px;top:8px" onclick="delInv('${iv.id}')">✕</button>
-      <div class="inv-top">
-        <div>
-          <div class="inv-name">${iv.name}</div>
-          <div class="inv-detail">${iv.cdi}% do CDI · ~${tmPct.toFixed(2)}% ao mês</div>
-        </div>
-        <div class="inv-yield">
-          <div class="y">${brl(p.saldoAtual)}</div>
-          <div class="t">saldo atual</div>
-        </div>
-      </div>
-      <div style="display:flex;justify-content:space-between;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)">
-        <div style="font-size:.74rem;color:var(--txt-faint)">Aplicado<br><b style="color:var(--txt);font-size:.88rem">${brl(p.aplicado)}</b></div>
-        <div style="font-size:.74rem;color:var(--txt-faint);text-align:center">Rendeu este mês<br><b style="color:var(--green);font-size:.88rem">+${brl(p.rendMesAtual)}</b></div>
-        <div style="font-size:.74rem;color:var(--txt-faint);text-align:right">Rendeu total<br><b style="color:var(--green);font-size:.88rem">+${brl(p.rendTotal)}</b></div>
-      </div>
-      <button onclick="openAporte('${iv.id}')" style="width:100%;margin-top:12px;background:var(--blue-soft);border:1px solid #234156;color:var(--blue);border-radius:10px;padding:11px;font-family:'Sora';font-size:.82rem;font-weight:600;cursor:pointer">+ Adicionar aporte do mês</button>
-    </div>`;
-  });
-  if(invs.length===0) html='<div class="empty"><span class="big">💹</span>Nenhuma caixinha cadastrada.<br>Toque no + pra adicionar.</div>';
-  else html += `<div class="inv-total">Total guardado: ${brl(totSaldo)} · Aplicado: ${brl(totAplicado)} · Rendeu este mês: +${brl(totRendMes)}</div>`;
-  box.innerHTML = html;
-}
-
 /* ============================================================
    RENDER
 ============================================================ */
@@ -525,10 +501,12 @@ function render(){
   document.getElementById('histYear').textContent = curY;
   const m = monthData();
 
-  document.getElementById('inSalario').value = m.salario||'';
-  document.getElementById('inExtra').value = m.extra||'';
-  document.getElementById('in13').value = m.d13||'';
-  document.getElementById('inReserva').value = m.reserva||'';
+  const fmtIn = v => v ? (''+v).replace('.',',') : '';
+  const aS=document.activeElement;
+  if(aS!==document.getElementById('inSalario')) document.getElementById('inSalario').value = fmtIn(m.salario);
+  if(aS!==document.getElementById('inExtra'))   document.getElementById('inExtra').value = fmtIn(m.extra);
+  if(aS!==document.getElementById('in13'))      document.getElementById('in13').value = fmtIn(m.d13);
+  if(aS!==document.getElementById('inReserva')) document.getElementById('inReserva').value = fmtIn(m.reserva);
 
   const entradasFixas = (+m.salario||0)+(+m.extra||0)+(+m.d13||0);
   const entradasExtra = m.tx.filter(t=>t.tipo==='entrada').reduce((s,t)=>s+t.valor,0);
@@ -600,7 +578,7 @@ function renderTx(m){
 
 function renderInv(){
   const cdi = getCDI()/100;
-  document.getElementById('cdiInput').value = getCDI();
+  if(document.activeElement!==document.getElementById('cdiInput')) document.getElementById('cdiInput').value = (''+getCDI()).replace('.',',');
   const invs = getInv();
   const box = document.getElementById('invList');
   let html='';
@@ -656,13 +634,13 @@ function saveIncome(){
   const d = db.load();
   const k = mkey(curY,curM);
   if(!d[k]) d[k]={salario:0,extra:0,d13:0,reserva:0,tx:[]};
-  d[k].salario=+document.getElementById('inSalario').value||0;
-  d[k].extra=+document.getElementById('inExtra').value||0;
-  d[k].d13=+document.getElementById('in13').value||0;
-  d[k].reserva=+document.getElementById('inReserva').value||0;
+  d[k].salario=val('inSalario');
+  d[k].extra=val('inExtra');
+  d[k].d13=val('in13');
+  d[k].reserva=val('inReserva');
   db.save(d); render();
 }
-function saveCDI(){ const d=db.load(); d.cdi=+document.getElementById('cdiInput').value||0; db.save(d); renderInv(); }
+function saveCDI(){ const d=db.load(); d.cdi=val('cdiInput'); db.save(d); renderInv(); }
 
 function changeMonth(dir){
   curM+=dir;
@@ -702,7 +680,7 @@ function openModal(){
 }
 function closeModal(){ document.getElementById('modalTx').classList.remove('show'); }
 function saveTx(){
-  const valor=+document.getElementById('txValor').value;
+  const valor=val('txValor');
   if(!valor||valor<=0){ toast('Digite um valor'); return; }
   const data=document.getElementById('txData').value || mkey(curY,curM)+'-01';
   const [yy,mm]=data.split('-').map(Number);
@@ -732,8 +710,8 @@ function openInvModal(){
 function closeInvModal(){ document.getElementById('modalInv').classList.remove('show'); }
 function saveInv(){
   const name=document.getElementById('ivName').value.trim();
-  const val=+document.getElementById('ivVal').value||0;
-  const cdi=+document.getElementById('ivCdi').value;
+  const val=val('ivVal');
+  const cdi=val('ivCdi');
   const inicio=document.getElementById('ivInicio').value || mkey(curY,curM);
   if(!name||!cdi){ toast('Preencha nome e % do CDI'); return; }
   const d=db.load(); if(!d.investimentos) d.investimentos=[];
@@ -754,7 +732,7 @@ function openAporte(id){
 }
 function closeAporte(){ document.getElementById('modalAporte').classList.remove('show'); }
 function saveAporte(){
-  const val=+document.getElementById('apVal').value;
+  const val=val('apVal');
   const mes=document.getElementById('apMes').value||mkey(curY,curM);
   if(!val||val<=0){ toast('Digite um valor'); return; }
   const d=db.load();
