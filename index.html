@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Minhas Finanças</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;
+    --bg-2:#131a24;
+    --card:#19212e;
+    --card-2:#1f2937;
+    --line:#283142;
+    --txt:#eef2f7;
+    --txt-dim:#8b97a8;
+    --txt-faint:#5a6577;
+    --accent:#e8b04b;        /* warm gold */
+    --accent-soft:#3a3018;
+    --green:#3fbf7f;
+    --green-soft:#16321f;
+    --red:#f06a5d;
+    --red-soft:#3a1b18;
+    --purple:#9d7bea;        /* uber */
+    --purple-soft:#241d3a;
+    --orange:#f0935d;        /* cartão */
+    --orange-soft:#3a261a;
+    --blue:#5aa9f0;          /* invest */
+    --blue-soft:#172a3a;
+    --radius:18px;
+    --radius-sm:12px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html{overflow-x:hidden;width:100%;}
+  html,body{background:var(--bg);color:var(--txt);font-family:'Sora',sans-serif;overscroll-behavior:none;}
+  body{
+    width:100%;max-width:520px;margin:0 auto;min-height:100vh;
+    padding-bottom:96px;overflow-x:hidden;position:relative;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(232,176,75,.10), transparent 55%),
+      radial-gradient(900px 500px at -10% 10%, rgba(157,123,234,.08), transparent 50%),
+      var(--bg);
+  }
+  ::-webkit-scrollbar{width:0;height:0;}
+
+  /* ---------- HEADER ---------- */
+  header{
+    padding:26px 22px 16px;position:sticky;top:0;z-index:40;
+    background:linear-gradient(180deg, rgba(13,17,23,.96) 60%, rgba(13,17,23,0));
+    backdrop-filter:blur(8px);
+  }
+  .hi{font-family:'Sora';font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--txt-faint);font-weight:500;}
+  .title{font-family:'Fraunces';font-size:1.85rem;font-weight:600;line-height:1.05;margin-top:2px;letter-spacing:-.01em;}
+  .title em{font-style:italic;color:var(--accent);}
+
+  .month-row{display:flex;align-items:center;gap:10px;margin-top:16px;}
+  .month-pick{
+    flex:1;display:flex;align-items:center;justify-content:space-between;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
+    padding:10px 14px;
+  }
+  .month-pick button{
+    background:none;border:none;color:var(--accent);font-size:1.3rem;line-height:1;
+    cursor:pointer;padding:0 6px;font-weight:700;
+  }
+  .month-pick .m-label{font-weight:600;font-size:.98rem;letter-spacing:.01em;}
+
+  /* ---------- BALANCE HERO ---------- */
+  .hero{margin:6px 22px 0;padding:22px 22px 20px;border-radius:var(--radius);
+    background:linear-gradient(155deg, var(--card-2), var(--card));
+    border:1px solid var(--line);position:relative;overflow:hidden;}
+  .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;
+    background:radial-gradient(circle, rgba(232,176,75,.14), transparent 70%);}
+  .hero .lbl{font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--txt-dim);font-weight:500;}
+  .hero .bal{font-family:'Fraunces';font-size:2.5rem;font-weight:600;margin-top:4px;letter-spacing:-.02em;}
+  .hero .bal.neg{color:var(--red);}
+  .hero .bal.pos{color:var(--green);}
+  .hero .sub{display:flex;gap:14px;margin-top:14px;}
+  .hero .sub div{font-size:.8rem;flex:1;}
+  .hero .sub .v{font-weight:600;font-size:.95rem;display:block;margin-top:1px;}
+  .hero .sub .in .v{color:var(--green);}
+  .hero .sub .out .v{color:var(--red);}
+
+  /* ---------- SECTION ---------- */
+  section{padding:0 22px;margin-top:26px;}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+  .sec-head h2{font-family:'Fraunces';font-size:1.18rem;font-weight:600;letter-spacing:-.01em;}
+  .sec-head .hint{font-size:.72rem;color:var(--txt-faint);}
+
+  /* ---------- INCOME CARDS ---------- */
+  .inc-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .inc-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 14px;}
+  .inc-card .ic-l{font-size:.72rem;color:var(--txt-dim);display:flex;align-items:center;gap:6px;}
+  .inc-card .dot{width:7px;height:7px;border-radius:50%;}
+  .inc-card input{
+    width:100%;background:none;border:none;color:var(--txt);font-family:'Sora';
+    font-size:1.18rem;font-weight:600;margin-top:5px;outline:none;letter-spacing:-.01em;
+  }
+  .inc-card input::placeholder{color:var(--txt-faint);font-weight:400;}
+
+  /* ---------- CATEGORY BARS ---------- */
+  .cat-list{display:flex;flex-direction:column;gap:11px;}
+  .cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;}
+  .cat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+  .cat-name{display:flex;align-items:center;gap:9px;font-size:.9rem;font-weight:500;}
+  .cat-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:.95rem;}
+  .cat-val{font-weight:600;font-size:.92rem;}
+  .cat-pct{font-size:.7rem;color:var(--txt-faint);margin-left:7px;font-weight:400;}
+  .bar{height:6px;background:var(--bg-2);border-radius:6px;overflow:hidden;}
+  .bar > i{display:block;height:100%;border-radius:6px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+  /* ---------- TRANSACTIONS ---------- */
+  .tx-list{display:flex;flex-direction:column;gap:9px;}
+  .tx{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius-sm);padding:11px 13px;position:relative;overflow:hidden;}
+  .tx .stripe{position:absolute;left:0;top:0;bottom:0;width:4px;}
+  .tx-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:1.05rem;flex-shrink:0;}
+  .tx-mid{flex:1;min-width:0;}
+  .tx-desc{font-size:.9rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tx-meta{font-size:.72rem;color:var(--txt-faint);margin-top:1px;}
+  .tx-amt{font-weight:600;font-size:.95rem;text-align:right;white-space:nowrap;}
+  .tx-amt.income{color:var(--green);}
+  .tx-amt.expense{color:var(--txt);}
+  .tx-del{background:none;border:none;color:var(--txt-faint);font-size:1.1rem;padding:4px 2px 4px 8px;cursor:pointer;}
+  .empty{text-align:center;color:var(--txt-faint);font-size:.85rem;padding:30px 10px;line-height:1.6;}
+  .empty .big{font-size:1.7rem;display:block;margin-bottom:8px;opacity:.6;}
+
+  /* ---------- INVESTMENTS ---------- */
+  .inv-cdi{display:flex;align-items:center;gap:10px;background:var(--blue-soft);border:1px solid #234156;
+    border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:13px;}
+  .inv-cdi label{font-size:.78rem;color:#a9cdec;flex:1;}
+  .inv-cdi input{width:74px;background:var(--card);border:1px solid var(--line);border-radius:8px;
+    color:var(--txt);padding:7px 9px;font-family:'Sora';font-weight:600;text-align:right;outline:none;font-size:.9rem;}
+  .inv-cdi span{color:#a9cdec;font-weight:600;font-size:.85rem;}
+  .inv{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;margin-bottom:10px;}
+  .inv-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .inv-name{font-size:.92rem;font-weight:600;}
+  .inv-detail{font-size:.72rem;color:var(--txt-faint);margin-top:2px;}
+  .inv-yield{text-align:right;}
+  .inv-yield .y{color:var(--green);font-weight:600;font-size:.95rem;}
+  .inv-yield .t{font-size:.7rem;color:var(--txt-faint);}
+  .inv-total{font-size:.8rem;color:var(--blue);margin-top:7px;font-weight:500;}
+
+  /* ---------- HISTORY CHART ---------- */
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px 12px;}
+  .chart-bars{display:flex;align-items:flex-end;gap:6px;height:130px;margin-bottom:8px;}
+  .ch-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;height:100%;}
+  .ch-bar{width:100%;border-radius:4px 4px 2px 2px;min-height:3px;transition:height .5s ease;}
+  .ch-bar.in{background:linear-gradient(180deg,var(--green),#2a8a5b);}
+  .ch-bar.out{background:linear-gradient(180deg,var(--red),#b04136);}
+  .ch-labels{display:flex;gap:6px;}
+  .ch-labels span{flex:1;text-align:center;font-size:.62rem;color:var(--txt-faint);}
+  .ch-legend{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:.72rem;color:var(--txt-dim);}
+  .ch-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle;}
+
+  /* ---------- BACKUP ---------- */
+  .backup{display:flex;gap:10px;margin-top:6px;}
+  .backup button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--txt-dim);
+    border-radius:var(--radius-sm);padding:13px;font-family:'Sora';font-size:.82rem;font-weight:500;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s;}
+  .backup button:active{transform:scale(.97);background:var(--card-2);}
+  .note{font-size:.72rem;color:var(--txt-faint);line-height:1.6;margin-top:12px;text-align:center;padding:0 4px;}
+
+  /* ---------- FAB + TABBAR ---------- */
+  .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;
+    display:flex;justify-content:space-around;align-items:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg, var(--bg) 70%, transparent);z-index:50;}
+  .tab{background:none;border:none;color:var(--txt-faint);font-family:'Sora';font-size:.62rem;font-weight:500;
+    display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex:1;padding:6px 0;transition:color .2s;}
+  .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;}
+  .tab.active{color:var(--accent);}
+  .fab{width:58px;height:58px;border-radius:50%;border:none;flex:0 0 auto;
+    background:linear-gradient(145deg,var(--accent),#c9913a);color:#1a1206;font-size:1.9rem;font-weight:400;
+    box-shadow:0 8px 24px rgba(232,176,75,.35);cursor:pointer;margin-top:-22px;transition:transform .15s;line-height:1;}
+  .fab:active{transform:scale(.92);}
+
+  /* ---------- PAGES ---------- */
+  .page{display:none;animation:fade .35s ease;}
+  .page.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- MODAL ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(5,8,12,.7);backdrop-filter:blur(4px);z-index:100;
+    display:none;align-items:flex-end;justify-content:center;}
+  .modal-bg.show{display:flex;animation:fade .25s;}
+  .modal{background:var(--bg-2);border:1px solid var(--line);border-radius:24px 24px 0 0;
+    width:100%;max-width:520px;padding:8px 22px calc(26px + env(safe-area-inset-bottom));
+    max-height:92vh;overflow-y:auto;animation:slideup .3s cubic-bezier(.2,.8,.2,1);}
+  @keyframes slideup{from{transform:translateY(100%);}to{transform:translateY(0);}}
+  .grab{width:42px;height:5px;background:var(--line);border-radius:5px;margin:8px auto 18px;}
+  .modal h3{font-family:'Fraunces';font-size:1.3rem;font-weight:600;margin-bottom:18px;}
+  .field{margin-bottom:15px;}
+  .field label{display:block;font-size:.76rem;color:var(--txt-dim);margin-bottom:7px;font-weight:500;}
+  .field input, .field select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:11px;
+    color:var(--txt);padding:13px 14px;font-family:'Sora';font-size:1rem;outline:none;}
+  .field input:focus, .field select:focus{border-color:var(--accent);}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;}
+  .seg button{flex:1;min-width:calc(33% - 6px);background:var(--card);border:1px solid var(--line);color:var(--txt-dim);
+    border-radius:11px;padding:11px 6px;font-family:'Sora';font-size:.78rem;font-weight:500;cursor:pointer;transition:all .15s;}
+  .seg button.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+  .save-btn{width:100%;background:linear-gradient(145deg,var(--accent),#c9913a);color:#1a1206;border:none;
+    border-radius:13px;padding:16px;font-family:'Sora';font-size:1rem;font-weight:600;cursor:pointer;margin-top:8px;}
+  .save-btn:active{transform:scale(.98);}
+  .cat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+  .cat-grid button{background:var(--card);border:1px solid var(--line);color:var(--txt-dim);border-radius:11px;
+    padding:12px 4px;font-family:'Sora';font-size:.7rem;font-weight:500;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;gap:5px;transition:all .15s;}
+  .cat-grid button .e{font-size:1.2rem;}
+  .cat-grid button.sel{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+  .toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:var(--card-2);
+    border:1px solid var(--line);color:var(--txt);padding:12px 20px;border-radius:30px;font-size:.85rem;
+    z-index:200;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;font-weight:500;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hi">Olá 👋 · controle do mês</div>
+  <div class="title">Minhas <em>Finanças</em></div>
+  <div class="month-row">
+    <div class="month-pick">
+      <button onclick="changeMonth(-1)">‹</button>
+      <span class="m-label" id="mLabel">—</span>
+      <button onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ PAGE: RESUMO ============ -->
+<div class="page active" id="page-resumo">
+  <div class="hero">
+    <div class="lbl">Sobra pra gastar</div>
+    <div class="bal" id="heroBal">R$ 0,00</div>
+    <div class="sub">
+      <div class="in"><span style="color:var(--txt-dim);font-size:.74rem;">Entradas</span><span class="v" id="heroIn">R$ 0,00</span></div>
+      <div class="out"><span style="color:var(--txt-dim);font-size:.74rem;">Gastos</span><span class="v" id="heroOut">R$ 0,00</span></div>
+      <div class="inv"><span style="color:var(--txt-dim);font-size:.74rem;">Investido</span><span class="v" id="heroInv" style="color:var(--blue)">R$ 0,00</span></div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><h2>Entradas</h2><span class="hint">digite os valores</span></div>
+    <div class="inc-grid">
+      <div class="inc-card">
+        <div class="ic-l"><i class="dot" style="background:var(--green)"></i>Salário</div>
+        <input type="number" inputmode="decimal" id="inSalario" placeholder="0,00" oninput="saveIncome()">
+      </div>
+      <div class="inc-card">
+        <div class="ic-l"><i class="dot" style="background:var(--green)"></i>Renda extra</div>
+        <input type="number" inputmode="decimal" id="inExtra" placeholder="0,00" oninput="saveIncome()">
+      </div>
+      <div class="inc-card">
+        <div class="ic-l"><i class="dot" style="background:var(--accent)"></i>13º salário</div>
+        <input type="number" inputmode="decimal" id="in13" placeholder="0,00" oninput="saveIncome()">
+      </div>
+      <div class="inc-card">
+        <div class="ic-l"><i class="dot" style="background:var(--blue)"></i>Tirei p/ investir</div>
+        <input type="number" inputmode="decimal" id="inReserva" placeholder="0,00" oninput="saveIncome()">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Para onde vai</h2><span class="hint">% do total de entradas</span></div>
+    <div class="cat-list" id="catBars"></div>
+  </section>
+</div>
+
+<!-- ============ PAGE: LANÇAMENTOS ============ -->
+<div class="page" id="page-tx">
+  <section style="margin-top:14px;">
+    <div class="sec-head"><h2>Lançamentos</h2><span class="hint" id="txCount">0 itens</span></div>
+    <div class="tx-list" id="txList"></div>
+  </section>
+</div>
+
+<!-- ============ PAGE: INVESTIMENTOS ============ -->
+<div class="page" id="page-inv">
+  <section style="margin-top:14px;">
+    <div class="sec-head"><h2>Investimentos</h2><span class="hint">caixinhas e CDB</span></div>
+    <div class="inv-cdi">
+      <label>CDI atual ao ano</label>
+      <input type="number" inputmode="decimal" id="cdiInput" value="10.65" oninput="saveCDI()">
+      <span>%</span>
+    </div>
+    <div id="invList"></div>
+    <p class="note">Cada caixinha rende com juros compostos mês a mês — o rendimento entra no saldo e passa a render junto. Os aportes contam a partir do mês em que você os adiciona. É uma estimativa fiel; o banco usa dias úteis e desconta IR, então pode variar alguns centavos.</p>
+  </section>
+</div>
+
+<!-- ============ PAGE: HISTÓRICO ============ -->
+<div class="page" id="page-hist">
+  <section style="margin-top:14px;">
+    <div class="sec-head"><h2>Histórico do ano</h2><span class="hint" id="histYear">2026</span></div>
+    <div class="chart">
+      <div class="chart-bars" id="chartBars"></div>
+      <div class="ch-labels" id="chartLabels"></div>
+      <div class="ch-legend"><span><i style="background:var(--green)"></i>Entradas</span><span><i style="background:var(--red)"></i>Gastos</span></div>
+    </div>
+  </section>
+  <section>
+    <div class="sec-head"><h2>Backup dos dados</h2></div>
+    <div class="backup">
+      <button onclick="exportData()">⬇️ Exportar</button>
+      <button onclick="document.getElementById('importFile').click()">⬆️ Importar</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+    <p class="note">Os dados ficam salvos neste aparelho. Pra usar no PC também, toque em <b>Exportar</b>, mande o arquivo pro outro dispositivo e use <b>Importar</b> lá. Faça isso de vez em quando — limpar o navegador apaga os dados.</p>
+  </section>
+</div>
+
+<!-- ============ TABBAR ============ -->
+<nav class="tabbar">
+  <button class="tab active" data-page="resumo" onclick="goPage('resumo',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Resumo
+  </button>
+  <button class="tab" data-page="tx" onclick="goPage('tx',this)">
+    <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>Lanç.
+  </button>
+  <button class="fab" onclick="openModal()">+</button>
+  <button class="tab" data-page="inv" onclick="goPage('inv',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M21 7h-5m5 0v5"/></svg>Invest.
+  </button>
+  <button class="tab" data-page="hist" onclick="goPage('hist',this)">
+    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Histórico
+  </button>
+</nav>
+
+<!-- ============ MODAL: ADD TX ============ -->
+<div class="modal-bg" id="modalTx" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="grab"></div>
+    <h3 id="modalTitle">Novo lançamento</h3>
+    <div class="field">
+      <label>Tipo</label>
+      <div class="seg" id="segTipo">
+        <button data-tipo="gasto" class="sel" onclick="selTipo('gasto',this)">💸 Gasto</button>
+        <button data-tipo="cartao" onclick="selTipo('cartao',this)">💳 Cartão</button>
+        <button data-tipo="uber" onclick="selTipo('uber',this)">🚗 Uber</button>
+        <button data-tipo="entrada" onclick="selTipo('entrada',this)">💰 Entrada extra</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Valor (R$)</label>
+      <input type="number" inputmode="decimal" id="txValor" placeholder="0,00">
+    </div>
+    <div class="field">
+      <label>Descrição / onde gastou</label>
+      <input type="text" id="txDesc" placeholder="Ex: mercado, farmácia...">
+    </div>
+    <div class="field" id="catField">
+      <label>Categoria</label>
+      <div class="cat-grid" id="catGrid"></div>
+    </div>
+    <div class="field">
+      <label>Data</label>
+      <input type="date" id="txData">
+    </div>
+    <button class="save-btn" onclick="saveTx()">Salvar lançamento</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: ADD INVEST ============ -->
+<div class="modal-bg" id="modalInv" onclick="if(event.target===this)closeInvModal()">
+  <div class="modal">
+    <div class="grab"></div>
+    <h3 id="invModalTitle">Nova caixinha</h3>
+    <div class="field"><label>Nome (banco / caixinha)</label><input type="text" id="ivName" placeholder="Ex: Caixinha Nubank"></div>
+    <div class="field"><label>Saldo que já tenho guardado (R$)</label><input type="number" inputmode="decimal" id="ivVal" placeholder="0,00"></div>
+    <div class="field"><label>% do CDI (ex: 100, 115)</label><input type="number" inputmode="decimal" id="ivCdi" placeholder="100"></div>
+    <div class="field"><label>Mês/ano em que começou</label><input type="month" id="ivInicio"></div>
+    <button class="save-btn" onclick="saveInv()">Adicionar caixinha</button>
+  </div>
+</div>
+
+<!-- ============ MODAL: APORTE ============ -->
+<div class="modal-bg" id="modalAporte" onclick="if(event.target===this)closeAporte()">
+  <div class="modal">
+    <div class="grab"></div>
+    <h3 id="aporteTitle">Novo aporte</h3>
+    <p style="font-size:.8rem;color:var(--txt-dim);margin-bottom:16px;line-height:1.5">Quanto você está adicionando nesta caixinha este mês?</p>
+    <div class="field"><label>Valor do aporte (R$)</label><input type="number" inputmode="decimal" id="apVal" placeholder="0,00"></div>
+    <div class="field"><label>Mês/ano do aporte</label><input type="month" id="apMes"></div>
+    <button class="save-btn" onclick="saveAporte()">Adicionar aporte</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STORAGE LAYER  — abstraído pra trocar por Firebase depois.
+   Hoje usa localStorage. Pra plugar Firebase, basta reescrever
+   db.load() e db.save() pra ler/gravar no Firestore.
+============================================================ */
+const db = {
+  key: 'financas_app_v1',
+  cache: null,
+  load(){
+    if(this.cache) return this.cache;
+    try{ this.cache = JSON.parse(localStorage.getItem(this.key)) || {}; }
+    catch(e){ this.cache = {}; }
+    return this.cache;
+  },
+  save(data){
+    this.cache = data;
+    try{ localStorage.setItem(this.key, JSON.stringify(data)); }catch(e){ toast('Erro ao salvar'); }
+  }
+};
+
+/* ---------- categorias ---------- */
+const CATS = [
+  {id:'alimentacao', n:'Alimentação', e:'🍽️', c:'orange'},
+  {id:'mercado',     n:'Mercado',     e:'🛒', c:'green'},
+  {id:'moradia',     n:'Moradia',     e:'🏠', c:'blue'},
+  {id:'saude',       n:'Saúde',       e:'💊', c:'red'},
+  {id:'transporte',  n:'Transporte',  e:'🚗', c:'purple'},
+  {id:'lazer',       n:'Lazer',       e:'🎬', c:'accent'},
+  {id:'beleza',      n:'Beleza',      e:'💅', c:'purple'},
+  {id:'educacao',    n:'Educação',    e:'📚', c:'blue'},
+  {id:'assinatura',  n:'Assinaturas', e:'📺', c:'orange'},
+  {id:'outros',      n:'Outros',      e:'📦', c:'green'},
+];
+const CVAR = {orange:'--orange',green:'--green',blue:'--blue',red:'--red',purple:'--purple',accent:'--accent'};
+const CSOFT = {orange:'--orange-soft',green:'--green-soft',blue:'--blue-soft',red:'--red-soft',purple:'--purple-soft',accent:'--accent-soft'};
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MSHORT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+/* ---------- estado ---------- */
+let now = new Date();
+let curY = now.getFullYear();
+let curM = now.getMonth();
+let selTipoVal = 'gasto';
+let selCatVal = 'alimentacao';
+
+function mkey(y,m){ return y+'-'+String(m+1).padStart(2,'0'); }
+function brl(v){ return 'R$ '+(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function monthData(){
+  const d = db.load();
+  const k = mkey(curY,curM);
+  if(!d[k]) d[k] = {salario:0,extra:0,d13:0,reserva:0,tx:[]};
+  return d[k];
+}
+function getInv(){ const d=db.load(); if(!d.investimentos) d.investimentos=[]; return d.investimentos; }
+function getCDI(){ const d=db.load(); return d.cdi!=null?d.cdi:10.65; }
+
+function taxaMes(pctCDI){
+  const cdiAno = getCDI()/100;
+  const efetivoAno = cdiAno * (pctCDI/100);
+  return Math.pow(1+efetivoAno, 1/12) - 1;
+}
+
+function projetarCaixinha(iv){
+  const tm = taxaMes(iv.cdi);
+  const aportes = {};
+  if(iv.inicio){ aportes[iv.inicio] = (aportes[iv.inicio]||0) + (iv.val||0); }
+  (iv.aportes||[]).forEach(a=>{ aportes[a.mes] = (aportes[a.mes]||0) + a.valor; });
+  const start = iv.inicio || mkey(curY,curM);
+  const [sy,sm] = start.split('-').map(Number);
+  let y=sy, m=sm-1;
+  const fimY=curY, fimM=curM;
+  let saldo=0, rendTotal=0, rendMesAtual=0, aplicado=0;
+  if(fimY < sy || (fimY===sy && fimM < sm-1)) return {saldoAtual:0,rendTotal:0,rendMesAtual:0,aplicado:0};
+  let guard=0;
+  while(true){
+    const k = mkey(y,m);
+    const ap = aportes[k]||0;
+    saldo += ap; aplicado += ap;
+    const rend = saldo * tm;
+    saldo += rend; rendTotal += rend;
+    if(y===fimY && m===fimM){ rendMesAtual = rend; break; }
+    m++; if(m>11){m=0;y++;}
+    if(++guard>600) break;
+  }
+  return {saldoAtual:saldo, rendTotal, rendMesAtual, aplicado};
+}
+
+function renderInv(){
+  document.getElementById('cdiInput').value = getCDI();
+  const invs = getInv();
+  const box = document.getElementById('invList');
+  let html='';
+  let totSaldo=0, totRendMes=0, totAplicado=0;
+  invs.forEach(iv=>{
+    const p = projetarCaixinha(iv);
+    totSaldo+=p.saldoAtual; totRendMes+=p.rendMesAtual; totAplicado+=p.aplicado;
+    const tmPct = (taxaMes(iv.cdi)*100);
+    html += `<div class="inv">
+      <button class="tx-del" style="position:absolute;right:8px;top:8px" onclick="delInv('${iv.id}')">✕</button>
+      <div class="inv-top">
+        <div>
+          <div class="inv-name">${iv.name}</div>
+          <div class="inv-detail">${iv.cdi}% do CDI · ~${tmPct.toFixed(2)}% ao mês</div>
+        </div>
+        <div class="inv-yield">
+          <div class="y">${brl(p.saldoAtual)}</div>
+          <div class="t">saldo atual</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)">
+        <div style="font-size:.74rem;color:var(--txt-faint)">Aplicado<br><b style="color:var(--txt);font-size:.88rem">${brl(p.aplicado)}</b></div>
+        <div style="font-size:.74rem;color:var(--txt-faint);text-align:center">Rendeu este mês<br><b style="color:var(--green);font-size:.88rem">+${brl(p.rendMesAtual)}</b></div>
+        <div style="font-size:.74rem;color:var(--txt-faint);text-align:right">Rendeu total<br><b style="color:var(--green);font-size:.88rem">+${brl(p.rendTotal)}</b></div>
+      </div>
+      <button onclick="openAporte('${iv.id}')" style="width:100%;margin-top:12px;background:var(--blue-soft);border:1px solid #234156;color:var(--blue);border-radius:10px;padding:11px;font-family:'Sora';font-size:.82rem;font-weight:600;cursor:pointer">+ Adicionar aporte do mês</button>
+    </div>`;
+  });
+  if(invs.length===0) html='<div class="empty"><span class="big">💹</span>Nenhuma caixinha cadastrada.<br>Toque no + pra adicionar.</div>';
+  else html += `<div class="inv-total">Total guardado: ${brl(totSaldo)} · Aplicado: ${brl(totAplicado)} · Rendeu este mês: +${brl(totRendMes)}</div>`;
+  box.innerHTML = html;
+}
+
+/* ============================================================
+   RENDER
+============================================================ */
+function render(){
+  document.getElementById('mLabel').textContent = MONTHS[curM]+' '+curY;
+  document.getElementById('histYear').textContent = curY;
+  const m = monthData();
+
+  document.getElementById('inSalario').value = m.salario||'';
+  document.getElementById('inExtra').value = m.extra||'';
+  document.getElementById('in13').value = m.d13||'';
+  document.getElementById('inReserva').value = m.reserva||'';
+
+  const entradasFixas = (+m.salario||0)+(+m.extra||0)+(+m.d13||0);
+  const entradasExtra = m.tx.filter(t=>t.tipo==='entrada').reduce((s,t)=>s+t.valor,0);
+  const totalIn = entradasFixas + entradasExtra;
+  const totalOut = m.tx.filter(t=>t.tipo!=='entrada').reduce((s,t)=>s+t.valor,0);
+  const reserva = +m.reserva||0;
+  const saldo = totalIn - totalOut - reserva;
+
+  const bal = document.getElementById('heroBal');
+  bal.textContent = brl(saldo);
+  bal.className = 'bal '+(saldo>=0?'pos':'neg');
+  document.getElementById('heroIn').textContent = brl(totalIn);
+  document.getElementById('heroOut').textContent = brl(totalOut);
+  document.getElementById('heroInv').textContent = brl(reserva);
+
+  renderCatBars(m, totalIn);
+  renderTx(m);
+  renderInv();
+  renderHist();
+}
+
+function renderCatBars(m, totalIn){
+  const byCat = {};
+  m.tx.filter(t=>t.tipo!=='entrada').forEach(t=>{ byCat[t.cat]=(byCat[t.cat]||0)+t.valor; });
+  const arr = CATS.map(c=>({...c, val:byCat[c.id]||0})).filter(c=>c.val>0).sort((a,b)=>b.val-a.val);
+  const maxVal = Math.max(...arr.map(c=>c.val), 1);
+  const box = document.getElementById('catBars');
+  if(arr.length===0){ box.innerHTML='<div class="empty"><span class="big">📊</span>Nenhum gasto ainda neste mês.<br>Toque no + pra lançar.</div>'; return; }
+  box.innerHTML = arr.map(c=>{
+    const pct = totalIn>0 ? (c.val/totalIn*100) : 0;
+    const w = (c.val/maxVal*100);
+    const col = getComputedStyle(document.documentElement).getPropertyValue(CVAR[c.c]).trim();
+    const soft = getComputedStyle(document.documentElement).getPropertyValue(CSOFT[c.c]).trim();
+    return `<div class="cat">
+      <div class="cat-top">
+        <div class="cat-name"><span class="cat-ico" style="background:${soft};color:${col}">${c.e}</span>${c.n}</div>
+        <div class="cat-val">${brl(c.val)}<span class="cat-pct">${pct.toFixed(0)}%</span></div>
+      </div>
+      <div class="bar"><i style="width:${w}%;background:${col}"></i></div>
+    </div>`;
+  }).join('');
+}
+
+function renderTx(m){
+  const list = document.getElementById('txList');
+  document.getElementById('txCount').textContent = m.tx.length+' '+(m.tx.length===1?'item':'itens');
+  if(m.tx.length===0){ list.innerHTML='<div class="empty"><span class="big">🧾</span>Nenhum lançamento neste mês.<br>Toque no botão + pra começar.</div>'; return; }
+  const sorted = [...m.tx].sort((a,b)=> (b.data||'').localeCompare(a.data||''));
+  list.innerHTML = sorted.map(t=>{
+    let ico,col,soft,metaTipo;
+    if(t.tipo==='entrada'){ ico='💰';col='var(--green)';soft='var(--green-soft)';metaTipo='Entrada extra'; }
+    else if(t.tipo==='cartao'){ ico='💳';col='var(--orange)';soft='var(--orange-soft)';metaTipo='Cartão'; }
+    else if(t.tipo==='uber'){ ico='🚗';col='var(--purple)';soft='var(--purple-soft)';metaTipo='Uber'; }
+    else { const cc=CATS.find(c=>c.id===t.cat)||CATS[9]; ico=cc.e;col=`var(${CVAR[cc.c]})`;soft=`var(${CSOFT[cc.c]})`;metaTipo=cc.n; }
+    const dt = t.data ? t.data.split('-').reverse().slice(0,2).join('/') : '';
+    const sign = t.tipo==='entrada'?'+':'−';
+    return `<div class="tx">
+      <span class="stripe" style="background:${col}"></span>
+      <span class="tx-ico" style="background:${soft};color:${col}">${ico}</span>
+      <div class="tx-mid">
+        <div class="tx-desc">${t.desc||metaTipo}</div>
+        <div class="tx-meta">${metaTipo} · ${dt}</div>
+      </div>
+      <div class="tx-amt ${t.tipo==='entrada'?'income':'expense'}">${sign}${brl(t.valor).replace('R$ ','R$ ')}</div>
+      <button class="tx-del" onclick="delTx('${t.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderInv(){
+  const cdi = getCDI()/100;
+  document.getElementById('cdiInput').value = getCDI();
+  const invs = getInv();
+  const box = document.getElementById('invList');
+  let html='';
+  let totVal=0, totYield=0;
+  invs.forEach(iv=>{
+    const pct = iv.cdi/100;
+    const yld = iv.val * (Math.pow(1+cdi*pct, iv.dias/365)-1);
+    totVal+=iv.val; totYield+=yld;
+    html += `<div class="inv">
+      <div class="inv-top">
+        <div>
+          <div class="inv-name">${iv.name}</div>
+          <div class="inv-detail">${brl(iv.val)} · ${iv.cdi}% CDI · ${iv.dias} dias</div>
+        </div>
+        <div class="inv-yield">
+          <div class="y">+${brl(yld)}</div>
+          <div class="t">total ${brl(iv.val+yld)}</div>
+        </div>
+      </div>
+      <button class="tx-del" style="position:absolute;right:8px;top:8px" onclick="delInv('${iv.id}')">✕</button>
+    </div>`;
+  });
+  if(invs.length===0) html='<div class="empty"><span class="big">💹</span>Nenhuma caixinha cadastrada.<br>Toque no + pra adicionar.</div>';
+  else html += `<div class="inv-total">Total investido: ${brl(totVal)} · Rendimento: +${brl(totYield)}</div>`;
+  box.innerHTML = html;
+}
+
+function renderHist(){
+  const d = db.load();
+  const data = [];
+  for(let i=0;i<12;i++){
+    const md = d[mkey(curY,i)];
+    let inV=0,outV=0;
+    if(md){
+      inV=(+md.salario||0)+(+md.extra||0)+(+md.d13||0)+md.tx.filter(t=>t.tipo==='entrada').reduce((s,t)=>s+t.valor,0);
+      outV=md.tx.filter(t=>t.tipo!=='entrada').reduce((s,t)=>s+t.valor,0);
+    }
+    data.push({inV,outV});
+  }
+  const max = Math.max(...data.map(x=>Math.max(x.inV,x.outV)),1);
+  const bars = document.getElementById('chartBars');
+  bars.innerHTML = data.map((x,i)=>`<div class="ch-col">
+    <div class="ch-bar in" style="height:${x.inV/max*100}%" title="${brl(x.inV)}"></div>
+    <div class="ch-bar out" style="height:${x.outV/max*100}%" title="${brl(x.outV)}"></div>
+  </div>`).join('');
+  document.getElementById('chartLabels').innerHTML = MSHORT.map((m,i)=>`<span style="${i===curM?'color:var(--accent);font-weight:600':''}">${m}</span>`).join('');
+}
+
+/* ============================================================
+   AÇÕES
+============================================================ */
+function saveIncome(){
+  const d = db.load();
+  const k = mkey(curY,curM);
+  if(!d[k]) d[k]={salario:0,extra:0,d13:0,reserva:0,tx:[]};
+  d[k].salario=+document.getElementById('inSalario').value||0;
+  d[k].extra=+document.getElementById('inExtra').value||0;
+  d[k].d13=+document.getElementById('in13').value||0;
+  d[k].reserva=+document.getElementById('inReserva').value||0;
+  db.save(d); render();
+}
+function saveCDI(){ const d=db.load(); d.cdi=+document.getElementById('cdiInput').value||0; db.save(d); renderInv(); }
+
+function changeMonth(dir){
+  curM+=dir;
+  if(curM<0){curM=11;curY--;} if(curM>11){curM=0;curY++;}
+  render();
+}
+
+function goPage(p, el){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---- modal lançamento ---- */
+function buildCatGrid(){
+  document.getElementById('catGrid').innerHTML = CATS.map(c=>
+    `<button data-cat="${c.id}" class="${c.id===selCatVal?'sel':''}" onclick="selCat('${c.id}',this)"><span class="e">${c.e}</span>${c.n}</button>`
+  ).join('');
+}
+function selCat(id, el){ selCatVal=id; document.querySelectorAll('#catGrid button').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); }
+function selTipo(t, el){
+  selTipoVal=t;
+  document.querySelectorAll('#segTipo button').forEach(b=>b.classList.remove('sel')); el.classList.add('sel');
+  document.getElementById('catField').style.display = (t==='gasto') ? 'block' : 'none';
+}
+function openModal(){
+  selTipoVal='gasto'; selCatVal='alimentacao';
+  document.querySelectorAll('#segTipo button').forEach(b=>b.classList.toggle('sel',b.dataset.tipo==='gasto'));
+  document.getElementById('catField').style.display='block';
+  document.getElementById('txValor').value='';
+  document.getElementById('txDesc').value='';
+  const t=new Date(); document.getElementById('txData').value = `${curY}-${String(curM+1).padStart(2,'0')}-${String(Math.min(t.getDate(),28)).padStart(2,'0')}`;
+  buildCatGrid();
+  document.getElementById('modalTx').classList.add('show');
+}
+function closeModal(){ document.getElementById('modalTx').classList.remove('show'); }
+function saveTx(){
+  const valor=+document.getElementById('txValor').value;
+  if(!valor||valor<=0){ toast('Digite um valor'); return; }
+  const data=document.getElementById('txData').value || mkey(curY,curM)+'-01';
+  const [yy,mm]=data.split('-').map(Number);
+  const d=db.load(); const k=mkey(yy,mm-1);
+  if(!d[k]) d[k]={salario:0,extra:0,d13:0,reserva:0,tx:[]};
+  d[k].tx.push({
+    id:Date.now()+''+Math.floor(Math.random()*999),
+    tipo:selTipoVal,
+    cat: selTipoVal==='uber'?'transporte':(selTipoVal==='gasto'?selCatVal:selTipoVal),
+    valor, desc:document.getElementById('txDesc').value.trim(), data
+  });
+  db.save(d);
+  curY=yy; curM=mm-1;
+  closeModal(); render(); toast('Lançado ✓');
+}
+function delTx(id){
+  const m=monthData(); m.tx=m.tx.filter(t=>t.id!==id);
+  const d=db.load(); d[mkey(curY,curM)]=m; db.save(d); render();
+}
+
+/* ---- modal investimento ---- */
+function openInvModal(){
+  ['ivName','ivVal','ivCdi'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('ivInicio').value = mkey(curY,curM);
+  document.getElementById('modalInv').classList.add('show');
+}
+function closeInvModal(){ document.getElementById('modalInv').classList.remove('show'); }
+function saveInv(){
+  const name=document.getElementById('ivName').value.trim();
+  const val=+document.getElementById('ivVal').value||0;
+  const cdi=+document.getElementById('ivCdi').value;
+  const inicio=document.getElementById('ivInicio').value || mkey(curY,curM);
+  if(!name||!cdi){ toast('Preencha nome e % do CDI'); return; }
+  const d=db.load(); if(!d.investimentos) d.investimentos=[];
+  d.investimentos.push({id:Date.now()+'',name,val,cdi,inicio,aportes:[]});
+  db.save(d); closeInvModal(); renderInv(); toast('Caixinha adicionada ✓');
+}
+function delInv(id){ const d=db.load(); d.investimentos=d.investimentos.filter(i=>i.id!==id); db.save(d); renderInv(); }
+
+/* ---- aportes ---- */
+let aporteTarget=null;
+function openAporte(id){
+  aporteTarget=id;
+  const iv=getInv().find(i=>i.id===id);
+  document.getElementById('aporteTitle').textContent='Aporte · '+(iv?iv.name:'');
+  document.getElementById('apVal').value='';
+  document.getElementById('apMes').value=mkey(curY,curM);
+  document.getElementById('modalAporte').classList.add('show');
+}
+function closeAporte(){ document.getElementById('modalAporte').classList.remove('show'); }
+function saveAporte(){
+  const val=+document.getElementById('apVal').value;
+  const mes=document.getElementById('apMes').value||mkey(curY,curM);
+  if(!val||val<=0){ toast('Digite um valor'); return; }
+  const d=db.load();
+  const iv=d.investimentos.find(i=>i.id===aporteTarget);
+  if(iv){ if(!iv.aportes) iv.aportes=[]; iv.aportes.push({mes,valor:val}); }
+  db.save(d); closeAporte(); renderInv(); toast('Aporte adicionado ✓');
+}
+
+/* ---- backup ---- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(db.load(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='financas-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click(); toast('Backup baixado ✓');
+}
+function importData(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{ try{ const d=JSON.parse(e.target.result); db.save(d); render(); toast('Dados importados ✓'); }catch(err){ toast('Arquivo inválido'); } };
+  r.readAsText(f); ev.target.value='';
+}
+
+/* ---- toast ---- */
+let toastT;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ---- FAB no contexto investimentos abre modal de invest ---- */
+const origOpen = openModal;
+function smartFab(){
+  if(document.getElementById('page-inv').classList.contains('active')) openInvModal();
+  else origOpen();
+}
+document.querySelector('.fab').setAttribute('onclick','smartFab()');
+
+render();
+</script>
+</body>
+</html>
